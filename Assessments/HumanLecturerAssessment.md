@@ -45,3 +45,19 @@
 | OS7. Consistency across requirements - consistent language and vocabulary, no semantically contradictive/conflicting requirements | Yes | 0.33 | |
 | OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
 | OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | Yes | 0.33 | |
+
+# Week 05 Designing
+- Awarded: 5b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 1.5b
+- Commentary: all proposed architectures were explored in nice detail; particularly the testing approach and example flows are nice additions
+
+## Task 2
+- Awarded: 1.5b
+- Commentary: nice that the ADR was revised in several rounds; it should also feature explicit justification of the choice - at least there is justification of ruling the other options out; you went an extra mile with details of the selected architecture, e.g. 'Data isolation and testability rationale', 'Communication and consistency' - these are particularly nice
+
+## Task 3
+- Awarded: 2b
+- Commentary: the skill has nice detailed workflow and quality checks - you may further enforce quality by deterministic quality gates; cool that you observed substantial quality improvement - you managed to hit your evironment's spot; however what skill should actually do, is enable you to perform same/similar task with less interactions (or same amount but more meaningful, depending on the task and your intention), but especially reduce the complexity of prompts you have to write; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
