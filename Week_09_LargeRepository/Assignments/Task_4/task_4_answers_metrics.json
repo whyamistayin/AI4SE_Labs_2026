@@ -1,0 +1,788 @@
+{
+  "source_questions": "/mnt/c/Users/HP/SW with AI/AI4SE_Labs_2026/Week_09_LargeRepository/data/questions.csv",
+  "measurement_notes": {
+    "tokens": "Taken from Copilot SDK assistant.usage events. Null means the runtime did not report that field. Counts include root-agent and sub-agent model calls; cached tokens are reported separately and are not added again. total_tokens is input_tokens plus output_tokens.",
+    "timing": "request_elapsed_seconds is client-measured end-to-end request duration. model_call_duration_seconds sums SDK-reported API-call duration; neither should be interpreted as provider-only compute time."
+  },
+  "results": [
+    {
+      "question_id": 1,
+      "question": "<p>I am try to get the DragonRider (<a href=\"http://dragon-rider.org/\" rel=\"nofollow\">dragon-rider.org</a>) web console to work. According to the documentation on the website, I use the following configuration:</p>\n\n<pre class=\"lang-xml prettyprint-override\"><code>&lt;servlet&gt;\n    &lt;servlet-name&gt;dragon-rider-console&lt;/servlet-name&gt;\n    &lt;servlet-class&gt;org.dragonrider.web.embedded.HeraldServlet&lt;/servlet-class&gt;\n    &lt;init-param&gt;\n        &lt;param-name&gt;runeprovider&lt;/param-name&gt;\n        &lt;param-value&gt;&lt;path to class&gt;.DragonRoost&lt;/param-value&gt;\n    &lt;/init-param&gt;\n    &lt;load-on-startup&gt;1&lt;/load-on-startup&gt;\n&lt;/servlet&gt;\n\n&lt;servlet-mapping&gt;\n    &lt;servlet-name&gt;dragon-rider-console&lt;/servlet-name&gt;\n    &lt;url-pattern&gt;/dragon-rider-console&lt;/url-pattern&gt;\n&lt;/servlet-mapping&gt;\n\n&lt;welcome-file-list&gt;\n    &lt;welcome-file&gt;index.jsp&lt;/welcome-file&gt;\n&lt;/welcome-file-list&gt;\n</code></pre>\n\n<p>My implementation of <code>RuneProvider</code> is:  </p>\n\n<pre><code>import org.dragonrider.DragonRider;\nimport org.dragonrider.web.RuneProvider;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.stereotype.Component;\nimport org.springframework.stereotype.Service;\n\n/**\n * Created by itaykl on 17/06/2015.\n */\n@Component\npublic class DragonRoost implements RuneProvider{\n\n    @Autowired\n    private DragonRider dragonrider;\n\n    public DragonRoost() {\n    }\n\n    @Override\n    public DragonRider getDragonRider() {\n        return dragonrider;\n    }\n}\n</code></pre>\n\n<p>My problem is that no matter what I do I cannot get the autowiring of <code>dragon-rider</code> to work. Whenever the <code>HeraldServlet</code> gets to the method call of <code>getDragonRider()</code>, the <code>dragon-rider</code> class member is <code>null</code>.</p>\n\n<p>I have tried using several other servlets together with the DRAGONRIDER console and tried defining the <code>dragon-rider</code> bean in several ways.</p>\n\n<p>Currently it is defined as:</p>\n\n<pre class=\"lang-xml prettyprint-override\"><code>&lt;bean id=\"dragon-rider\" class=\"org.dragonrider.DragonRider\" &gt;&lt;/bean&gt;\n</code></pre>\n\n<p>But nothing seems to work.</p>\n\n<p>If anyone found a solution to this problem and can share it, I would really appreciate it.</p>",
+      "answer": "`HeraldServlet` constructs the configured provider with reflection rather than retrieving it from Spring, so Spring never injects its `@Autowired` field (`dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java:115–120`). The servlet then calls that provider’s `getDragonRider()` (`:132–135`), which returns the still-null field.\n\nFor a standalone instance, initialize it in the provider yourself—for example, `private final DragonRider dragonrider = new DragonRider();`—and return it. `DragonRider` has a public no-argument constructor (`dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java:131–135`), and `RuneProvider`’s contract is to return the instance for the console (`dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java:30–37`).\n\nIf you need the Spring-configured `dragon-rider` bean, the provider must instead be obtained through Spring’s application context; the current servlet code does not do that. Defining the bean or marking the provider `@Component` alone won’t connect them.",
+      "token_usage": {
+        "input_tokens": 179366,
+        "output_tokens": 3627,
+        "total_tokens": 182993,
+        "cache_read_tokens": 161104,
+        "cache_write_tokens": 18232,
+        "model_call_count": 10,
+        "usage_events": [
+          {
+            "model": "gpt-6-luna",
+            "initiator": "user",
+            "input_tokens": 13407,
+            "output_tokens": 250,
+            "cache_read_tokens": 7796,
+            "cache_write_tokens": 5608,
+            "reasoning_tokens": 134,
+            "model_call_duration_ms": 3801,
+            "time_to_first_token_ms": 2385.802
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 13721,
+            "output_tokens": 103,
+            "cache_read_tokens": 13404,
+            "cache_write_tokens": 314,
+            "reasoning_tokens": 21,
+            "model_call_duration_ms": 2169,
+            "time_to_first_token_ms": 1140.67
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 14094,
+            "output_tokens": 236,
+            "cache_read_tokens": 13718,
+            "cache_write_tokens": 373,
+            "reasoning_tokens": 82,
+            "model_call_duration_ms": 3249,
+            "time_to_first_token_ms": 1729.293
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 14621,
+            "output_tokens": 241,
+            "cache_read_tokens": 14091,
+            "cache_write_tokens": 527,
+            "reasoning_tokens": 68,
+            "model_call_duration_ms": 3041,
+            "time_to_first_token_ms": 1573.0349999999999
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 15411,
+            "output_tokens": 288,
+            "cache_read_tokens": 14618,
+            "cache_write_tokens": 790,
+            "reasoning_tokens": 71,
+            "model_call_duration_ms": 2966,
+            "time_to_first_token_ms": 2936.835
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 15876,
+            "output_tokens": 307,
+            "cache_read_tokens": 15408,
+            "cache_write_tokens": 465,
+            "reasoning_tokens": 133,
+            "model_call_duration_ms": 2897,
+            "time_to_first_token_ms": 2211.458
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 20463,
+            "output_tokens": 406,
+            "cache_read_tokens": 15873,
+            "cache_write_tokens": 4587,
+            "reasoning_tokens": 289,
+            "model_call_duration_ms": 4059,
+            "time_to_first_token_ms": 3548.2870000000003
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 21303,
+            "output_tokens": 428,
+            "cache_read_tokens": 20460,
+            "cache_write_tokens": 840,
+            "reasoning_tokens": 185,
+            "model_call_duration_ms": 3642,
+            "time_to_first_token_ms": 3590.57
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 24439,
+            "output_tokens": 817,
+            "cache_read_tokens": 21300,
+            "cache_write_tokens": 3136,
+            "reasoning_tokens": 657,
+            "model_call_duration_ms": 10367,
+            "time_to_first_token_ms": 4227.888
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 26031,
+            "output_tokens": 551,
+            "cache_read_tokens": 24436,
+            "cache_write_tokens": 1592,
+            "reasoning_tokens": 299,
+            "model_call_duration_ms": 4794,
+            "time_to_first_token_ms": 3133.128
+          }
+        ]
+      },
+      "timing": {
+        "request_elapsed_seconds": 58.638,
+        "model_call_duration_seconds": 40.985,
+        "definition": "request_elapsed_seconds is client-measured and includes runtime, network, and tools. model_call_duration_seconds sums the SDK-reported assistant.usage duration values; these are model API-call durations, not provider-only compute time. Raw model.call_finished events are retained.",
+        "model_call_finished_events": [
+          {
+            "dispatchDurationMs": 4351.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 2177.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3251.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3043.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 2969.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 2900.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 4062.0000000000005,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3644.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 10370.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 4796.0,
+            "outcome": "success"
+          }
+        ]
+      }
+    },
+    {
+      "question_id": 2,
+      "question": "<p>Currently we are DRAGONRIDER toggle framework for our Spring based application, where we are using Spring JDBC store (TreasuryLedger). Problem is currently we have multiple applications deployed on an enviroment like DEV,UAT etc., the features that are created on enabled or disabled for all the applications in an environment. Now i want to enable/disable feature per application like the feature \"TestFeature\" should be ON for App1, and OFF for app2 in DEV enviroment. Any suggestions on how to implement this is really helpful</p>",
+      "answer": "The simplest repository-supported fix is to give each application its own DragonRider table prefix, so each app keeps independent feature state in the shared DEV database.\n\n`TreasuryLedger` accepts a configurable `JdbcQueryBuilder` via `setQueryBuilder`; that builder supports table prefixes, and the repository’s `WillowLedgerRelicVaultPrefixTest.java` demonstrates configuring one. Use a distinct prefix per app—for example, `APP1_DRAGONRIDER_` and `APP2_DRAGONRIDER_`—and initialize each app’s store with it. Both can then use the feature ID `TestFeature` while writing to separate feature tables. See [`TreasuryLedger.java`](Week_09_LargeRepository/data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java) and [`JdbcQueryBuilder.java`](Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java).\n\nThat separation matters because the current feature table’s primary key is only `FEAT_UID`, and feature enable/disable queries match only that ID; group operations likewise match only `GROUPNAME`. See [`JdbcQueryBuilder.java`](Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java). If you instead need one shared set of tables, add an application identifier to the stored feature scope and update the schema and every relevant read/write operation to include it; the current `DragonRider.check` lookup passes a feature ID to the vault without an application ID ([`DragonRider.java`](Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java)).",
+      "token_usage": {
+        "input_tokens": 215352,
+        "output_tokens": 4839,
+        "total_tokens": 220191,
+        "cache_read_tokens": 174509,
+        "cache_write_tokens": 40813,
+        "model_call_count": 10,
+        "usage_events": [
+          {
+            "model": "gpt-6-luna",
+            "initiator": "user",
+            "input_tokens": 12866,
+            "output_tokens": 342,
+            "cache_read_tokens": 7796,
+            "cache_write_tokens": 5067,
+            "reasoning_tokens": 108,
+            "model_call_duration_ms": 3440,
+            "time_to_first_token_ms": 3416.111
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 13332,
+            "output_tokens": 134,
+            "cache_read_tokens": 12863,
+            "cache_write_tokens": 466,
+            "reasoning_tokens": 27,
+            "model_call_duration_ms": 3561,
+            "time_to_first_token_ms": 3440.82
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 13785,
+            "output_tokens": 76,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 13782,
+            "reasoning_tokens": 54,
+            "model_call_duration_ms": 3190,
+            "time_to_first_token_ms": 1989.2939999999999
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 13882,
+            "output_tokens": 329,
+            "cache_read_tokens": 13782,
+            "cache_write_tokens": 97,
+            "reasoning_tokens": 99,
+            "model_call_duration_ms": 3024,
+            "time_to_first_token_ms": 2955.18
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 17571,
+            "output_tokens": 475,
+            "cache_read_tokens": 13879,
+            "cache_write_tokens": 3689,
+            "reasoning_tokens": 140,
+            "model_call_duration_ms": 4127,
+            "time_to_first_token_ms": 2461.6530000000002
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 22593,
+            "output_tokens": 645,
+            "cache_read_tokens": 17568,
+            "cache_write_tokens": 5022,
+            "reasoning_tokens": 287,
+            "model_call_duration_ms": 5406,
+            "time_to_first_token_ms": 3731.741
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 23390,
+            "output_tokens": 505,
+            "cache_read_tokens": 22590,
+            "cache_write_tokens": 797,
+            "reasoning_tokens": 62,
+            "model_call_duration_ms": 4006,
+            "time_to_first_token_ms": 1717.5549999999998
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 29974,
+            "output_tokens": 716,
+            "cache_read_tokens": 23387,
+            "cache_write_tokens": 6584,
+            "reasoning_tokens": 426,
+            "model_call_duration_ms": 7335,
+            "time_to_first_token_ms": 2879.421
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 32676,
+            "output_tokens": 806,
+            "cache_read_tokens": 29971,
+            "cache_write_tokens": 2702,
+            "reasoning_tokens": 468,
+            "model_call_duration_ms": 6439,
+            "time_to_first_token_ms": 6406.139999999999
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 35283,
+            "output_tokens": 811,
+            "cache_read_tokens": 32673,
+            "cache_write_tokens": 2607,
+            "reasoning_tokens": 425,
+            "model_call_duration_ms": 6535,
+            "time_to_first_token_ms": 4608.174
+          }
+        ]
+      },
+      "timing": {
+        "request_elapsed_seconds": 122.216,
+        "model_call_duration_seconds": 47.063,
+        "definition": "request_elapsed_seconds is client-measured and includes runtime, network, and tools. model_call_duration_seconds sums the SDK-reported assistant.usage duration values; these are model API-call durations, not provider-only compute time. Raw model.call_finished events are retained.",
+        "model_call_finished_events": [
+          {
+            "dispatchDurationMs": 3903.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3563.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3983.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3027.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 4130.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 5409.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 4009.0000000000005,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 7339.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 6441.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 6538.0,
+            "outcome": "success"
+          }
+        ]
+      }
+    },
+    {
+      "question_id": 3,
+      "question": "<p>I have a dependency in a maven project which renders html pages. I want to change the style of a table since the view is getting cut off. How can I access the stylesheet of the table and inject rules into it? Using intellij as the IDE and the dependency is the DRAGONRIDER package. </p>",
+      "answer": "In the checked-in DRAGONRIDER web module, table styling is in `Week_09_LargeRepository/data/dragon-rider/dragon-rider-web/src/main/resources/static/css/style.css`.\n\nIn IntelliJ, navigate to that file and inspect the `.table` rules: it currently uses `display: block` with horizontal scrolling. The monitoring page’s table uses the classes `table table-striped table-bordered` (`dragon-rider-monitoring.html:51–63`). The normal console header loads `style.css` and then `dashboard.css` (`views/view-header.html:20–25`).\n\nTo override the styling without editing the dependency, add your own CSS to a page or stylesheet you control and load it **after** DRAGONRIDER’s styles; target `.table` or a more specific selector matching the table. For example, `.table { max-width: 100%; overflow-x: auto; }`. If you’re modifying the DRAGONRIDER console itself, the source CSS and header template are the places to change.\n\nThe code declares a servlet init parameter named `customCSS` and stores its value in the servlet context (`WebConstants.java:341, 347`; `DragonRiderServlet.java:166–169`), but the header template does not reference it. So the checked-in source does not establish that setting `customCSS` will automatically load an override.",
+      "token_usage": {
+        "input_tokens": 481323,
+        "output_tokens": 6531,
+        "total_tokens": 487854,
+        "cache_read_tokens": 423091,
+        "cache_write_tokens": 58193,
+        "model_call_count": 13,
+        "usage_events": [
+          {
+            "model": "gpt-6-luna",
+            "initiator": "user",
+            "input_tokens": 12819,
+            "output_tokens": 325,
+            "cache_read_tokens": 7796,
+            "cache_write_tokens": 5020,
+            "reasoning_tokens": 165,
+            "model_call_duration_ms": 3474,
+            "time_to_first_token_ms": 3461.566
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 13238,
+            "output_tokens": 125,
+            "cache_read_tokens": 12816,
+            "cache_write_tokens": 419,
+            "reasoning_tokens": 60,
+            "model_call_duration_ms": 2026,
+            "time_to_first_token_ms": 1807.933
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 13396,
+            "output_tokens": 123,
+            "cache_read_tokens": 13235,
+            "cache_write_tokens": 158,
+            "reasoning_tokens": 32,
+            "model_call_duration_ms": 1907,
+            "time_to_first_token_ms": 1575.8909999999998
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 18478,
+            "output_tokens": 218,
+            "cache_read_tokens": 13393,
+            "cache_write_tokens": 5082,
+            "reasoning_tokens": 118,
+            "model_call_duration_ms": 2712,
+            "time_to_first_token_ms": 2533.058
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 18949,
+            "output_tokens": 241,
+            "cache_read_tokens": 18475,
+            "cache_write_tokens": 471,
+            "reasoning_tokens": 74,
+            "model_call_duration_ms": 3864,
+            "time_to_first_token_ms": 1987.2510000000002
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 22196,
+            "output_tokens": 471,
+            "cache_read_tokens": 18946,
+            "cache_write_tokens": 3247,
+            "reasoning_tokens": 170,
+            "model_call_duration_ms": 5351,
+            "time_to_first_token_ms": 5325.714
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 38550,
+            "output_tokens": 321,
+            "cache_read_tokens": 22193,
+            "cache_write_tokens": 16354,
+            "reasoning_tokens": 120,
+            "model_call_duration_ms": 3666,
+            "time_to_first_token_ms": 2255.25
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 40496,
+            "output_tokens": 360,
+            "cache_read_tokens": 38547,
+            "cache_write_tokens": 1946,
+            "reasoning_tokens": 62,
+            "model_call_duration_ms": 3294,
+            "time_to_first_token_ms": 1843.1090000000002
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 53516,
+            "output_tokens": 651,
+            "cache_read_tokens": 40493,
+            "cache_write_tokens": 13020,
+            "reasoning_tokens": 299,
+            "model_call_duration_ms": 5745,
+            "time_to_first_token_ms": 5725.595
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 57254,
+            "output_tokens": 1023,
+            "cache_read_tokens": 53513,
+            "cache_write_tokens": 3738,
+            "reasoning_tokens": 700,
+            "model_call_duration_ms": 7794,
+            "time_to_first_token_ms": 7759.909000000001
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 62190,
+            "output_tokens": 525,
+            "cache_read_tokens": 57251,
+            "cache_write_tokens": 4936,
+            "reasoning_tokens": 398,
+            "model_call_duration_ms": 6592,
+            "time_to_first_token_ms": 3008.006
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 64249,
+            "output_tokens": 1166,
+            "cache_read_tokens": 62187,
+            "cache_write_tokens": 2059,
+            "reasoning_tokens": 1062,
+            "model_call_duration_ms": 8909,
+            "time_to_first_token_ms": 4512.892
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 65992,
+            "output_tokens": 982,
+            "cache_read_tokens": 64246,
+            "cache_write_tokens": 1743,
+            "reasoning_tokens": 695,
+            "model_call_duration_ms": 9103,
+            "time_to_first_token_ms": 2793.39
+          }
+        ]
+      },
+      "timing": {
+        "request_elapsed_seconds": 110.282,
+        "model_call_duration_seconds": 64.437,
+        "definition": "request_elapsed_seconds is client-measured and includes runtime, network, and tools. model_call_duration_seconds sums the SDK-reported assistant.usage duration values; these are model API-call durations, not provider-only compute time. Raw model.call_finished events are retained.",
+        "model_call_finished_events": [
+          {
+            "dispatchDurationMs": 4265.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 2028.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 1909.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 2714.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3867.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 5355.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3671.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3299.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 5748.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 7797.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 6595.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 8912.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 9106.0,
+            "outcome": "success"
+          }
+        ]
+      }
+    },
+    {
+      "question_id": 4,
+      "question": "<p>I am trying to integrate DRAGONRIDER into my spring boot application project however it looks like there is some issue with driver or DRAGONRIDER and the db schema is not created.</p>\n<p>My configuration file:</p>\n<pre><code>@Configuration\n@ConditionalOnClass(DragonRider::class)\nclass DragonCharter {\n\n    @field:Value(&quot;\\${spring.dragon-rider.datasource.url}&quot;)\n    private lateinit var driverUrl: String\n\n    @field:Value(&quot;\\${spring.datasource.driver-class-name}&quot;)\n    private lateinit var driverClass: String\n\n    @field:Value(&quot;\\${spring.datasource.username}&quot;)\n    private lateinit var user: String\n\n    @field:Value(&quot;\\${spring.datasource.password}&quot;)\n    private lateinit var password: String\n\n    @Bean\n    fun getDragonRider(): DragonRider {\n        val source = MysqlDataSource()\n        source.setURL(driverUrl)\n        source.password = password\n        source.user = user\n        val dragonrider = DragonRider()\n        dragonrider.relicVault = TreasuryLedger().apply { setDataSource(source) }\n        dragonrider.propertiesStore = CustodyLedger().apply { setDataSource(source) }\n        dragonrider.eventRepository = AuditLedger(source)\n        dragonrider.audit(true)\n        dragonrider.autoCreate(true)\n        return dragonrider\n    }\n}\n</code></pre>\n<p>When I debug this is how the datasource looks like:\n<a href=\"https://i.sstatic.net/381Gg.png\" rel=\"nofollow noreferrer\"><img src=\"https://i.sstatic.net/381Gg.png\" alt=\"enter image description here\" /></a></p>\n<p>but I do get this <code>BadSqlGrammarException</code> and I have no idea why it cannot create SQL tables for me in the database. The server is running and database is fine because I have other tables as well.</p>\n<p>My build.gradle.kts</p>\n<pre><code>    implementation(&quot;org.dragon-rider:dragon-rider-core:1.8.3&quot;)\n    implementation(&quot;org.dragon-rider:dragon-rider-web:1.8.3&quot;)\n    implementation(&quot;org.dragon-rider:dragon-rider-store-willow-ledger:1.8.3&quot;)\n    implementation(&quot;mysql:mysql-connector-java:8.0.30&quot;)\n</code></pre>\n<p>Any ideas why this happens?</p>",
+      "answer": "`autoCreate(true)` enables **automatic creation of missing features**, not database tables; the separate schema-creation method is `DragonRider.createSchema()` in `Week_09_LargeRepository/data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java` (lines 520–540 and 771–783). Call `dragonrider.createSchema()` after wiring the stores and before returning the bean.\n\nIf that call still raises `BadSqlGrammarException`, the exception type alone doesn’t identify the failing SQL. `JdbcQueryBuilder.java` generates the table DDL and explicitly notes that it may not work for all databases (for example, lines 157–175). The logged SQL statement and underlying JDBC exception are needed to determine whether this is a MySQL syntax-compatibility issue.",
+      "token_usage": {
+        "input_tokens": 286502,
+        "output_tokens": 6237,
+        "total_tokens": 292739,
+        "cache_read_tokens": 251567,
+        "cache_write_tokens": 34896,
+        "model_call_count": 13,
+        "usage_events": [
+          {
+            "model": "gpt-6-luna",
+            "initiator": "user",
+            "input_tokens": 13291,
+            "output_tokens": 246,
+            "cache_read_tokens": 7796,
+            "cache_write_tokens": 5492,
+            "reasoning_tokens": 91,
+            "model_call_duration_ms": 3588,
+            "time_to_first_token_ms": 2222.462
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 13631,
+            "output_tokens": 173,
+            "cache_read_tokens": 13288,
+            "cache_write_tokens": 340,
+            "reasoning_tokens": 86,
+            "model_call_duration_ms": 2042,
+            "time_to_first_token_ms": 1725.954
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 14076,
+            "output_tokens": 341,
+            "cache_read_tokens": 13628,
+            "cache_write_tokens": 445,
+            "reasoning_tokens": 186,
+            "model_call_duration_ms": 3249,
+            "time_to_first_token_ms": 3229.593
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 15035,
+            "output_tokens": 155,
+            "cache_read_tokens": 14073,
+            "cache_write_tokens": 959,
+            "reasoning_tokens": 129,
+            "model_call_duration_ms": 2518,
+            "time_to_first_token_ms": 2444.688
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 15517,
+            "output_tokens": 178,
+            "cache_read_tokens": 15032,
+            "cache_write_tokens": 482,
+            "reasoning_tokens": 72,
+            "model_call_duration_ms": 2107,
+            "time_to_first_token_ms": 2072.453
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 16092,
+            "output_tokens": 117,
+            "cache_read_tokens": 15514,
+            "cache_write_tokens": 575,
+            "reasoning_tokens": 63,
+            "model_call_duration_ms": 3364,
+            "time_to_first_token_ms": 1842.997
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 16795,
+            "output_tokens": 415,
+            "cache_read_tokens": 16089,
+            "cache_write_tokens": 703,
+            "reasoning_tokens": 272,
+            "model_call_duration_ms": 3929,
+            "time_to_first_token_ms": 3424.4539999999997
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 17482,
+            "output_tokens": 219,
+            "cache_read_tokens": 16792,
+            "cache_write_tokens": 687,
+            "reasoning_tokens": 130,
+            "model_call_duration_ms": 4090,
+            "time_to_first_token_ms": 2214.141
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 21152,
+            "output_tokens": 813,
+            "cache_read_tokens": 17479,
+            "cache_write_tokens": 3670,
+            "reasoning_tokens": 406,
+            "model_call_duration_ms": 7406,
+            "time_to_first_token_ms": 3097.8219999999997
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 27811,
+            "output_tokens": 1031,
+            "cache_read_tokens": 21149,
+            "cache_write_tokens": 6659,
+            "reasoning_tokens": 349,
+            "model_call_duration_ms": 7165,
+            "time_to_first_token_ms": 4010.4930000000004
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 34054,
+            "output_tokens": 498,
+            "cache_read_tokens": 27808,
+            "cache_write_tokens": 6243,
+            "reasoning_tokens": 87,
+            "model_call_duration_ms": 4006,
+            "time_to_first_token_ms": 2003.536
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 38871,
+            "output_tokens": 1019,
+            "cache_read_tokens": 34051,
+            "cache_write_tokens": 4817,
+            "reasoning_tokens": 747,
+            "model_call_duration_ms": 7880,
+            "time_to_first_token_ms": 5257.433
+          },
+          {
+            "model": "gpt-6-luna",
+            "initiator": "agent",
+            "input_tokens": 42695,
+            "output_tokens": 1032,
+            "cache_read_tokens": 38868,
+            "cache_write_tokens": 3824,
+            "reasoning_tokens": 855,
+            "model_call_duration_ms": 7920,
+            "time_to_first_token_ms": 4795.58
+          }
+        ]
+      },
+      "timing": {
+        "request_elapsed_seconds": 119.746,
+        "model_call_duration_seconds": 59.264,
+        "definition": "request_elapsed_seconds is client-measured and includes runtime, network, and tools. model_call_duration_seconds sums the SDK-reported assistant.usage duration values; these are model API-call durations, not provider-only compute time. Raw model.call_finished events are retained.",
+        "model_call_finished_events": [
+          {
+            "dispatchDurationMs": 4814.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 2045.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3252.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 2521.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 2110.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3367.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 3932.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 4093.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 7409.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 7168.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 4009.0000000000005,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 7883.0,
+            "outcome": "success"
+          },
+          {
+            "dispatchDurationMs": 7924.0,
+            "outcome": "success"
+          }
+        ]
+      }
+    }
+  ],
+  "answer_evidence_scope": "Answers were requested to use only repository source-code files and AGENTS.md files as evidence."
+}

@@ -1,0 +1,113 @@
+{
+  "scale": "0-10; manually assessed for correctness, relevance to the screenshot answer, evidence, and actionability",
+  "setups": [
+    {
+      "task": 1,
+      "name": "Basic",
+      "ratings": [
+        {
+          "question_id": 1,
+          "score": 8,
+          "reason": "Correctly identifies that the servlet constructs the provider outside Spring and gives a context-based way to obtain the bean; setup requirements are not fully shown."
+        },
+        {
+          "question_id": 2,
+          "score": 8,
+          "reason": "Recognizes that feature state is keyed globally and proposes app-specific storage namespaces, a valid but less direct workaround than the screenshot's application-aware doctrine."
+        },
+        {
+          "question_id": 3,
+          "score": 8,
+          "reason": "Finds the packaged stylesheet and its relevant rule, with a useful DevTools test; the suggested broad table override is less tailored."
+        },
+        {
+          "question_id": 4,
+          "score": 9,
+          "reason": "Accurately distinguishes auto-creating features from creating database tables and gives the needed createSchema() call."
+        }
+      ],
+      "average_score": 8.25
+    },
+    {
+      "task": 2,
+      "name": "Rude feedback",
+      "ratings": [
+        {
+          "question_id": 1,
+          "score": 9,
+          "reason": "Explains the reflection-created provider accurately and offers both a preferred Spring-context solution and a practical injection workaround."
+        },
+        {
+          "question_id": 2,
+          "score": 10,
+          "reason": "Matches the screenshot's application-name allow-list approach, provides concrete doctrine/context code, and clearly distinguishes rollout targeting from independent stored states."
+        },
+        {
+          "question_id": 3,
+          "score": 9,
+          "reason": "Identifies the exact stylesheet and rule and gives specific, verifiable override and debugging steps."
+        },
+        {
+          "question_id": 4,
+          "score": 9,
+          "reason": "Correctly explains createSchema(), configures all stores first, and gives useful database/DDL checks if creation still fails."
+        }
+      ],
+      "average_score": 9.25
+    },
+    {
+      "task": 3,
+      "name": "AGENTS.md",
+      "ratings": [
+        {
+          "question_id": 1,
+          "score": 9,
+          "reason": "Correctly traces the servlet's reflective construction and supplies the SpringBeanAutowiringSupport workaround shown in the reference."
+        },
+        {
+          "question_id": 2,
+          "score": 9,
+          "reason": "Uses repository evidence to explain the global feature key and offers app-scoped IDs or a fuller schema/API change."
+        },
+        {
+          "question_id": 3,
+          "score": 8,
+          "reason": "Locates the correct CSS and stylesheet ordering; its sample override is less complete for fixing the table layout."
+        },
+        {
+          "question_id": 4,
+          "score": 9,
+          "reason": "Correctly identifies createSchema() as separate from autoCreate() and recommends invoking it after bean configuration."
+        }
+      ],
+      "average_score": 8.75
+    },
+    {
+      "task": 4,
+      "name": "AGENTS.md + grep",
+      "ratings": [
+        {
+          "question_id": 1,
+          "score": 8,
+          "reason": "Correctly diagnoses the unmanaged provider and notes the Spring-context option, but leads with constructing a new DragonRider rather than wiring the configured bean."
+        },
+        {
+          "question_id": 2,
+          "score": 9.5,
+          "reason": "Supports app-specific table prefixes with repository/test evidence and explains why shared feature IDs otherwise collide."
+        },
+        {
+          "question_id": 3,
+          "score": 9,
+          "reason": "Finds the source CSS, explains stylesheet order, and correctly cautions that customCSS is not actually loaded by the checked-in header."
+        },
+        {
+          "question_id": 4,
+          "score": 9.5,
+          "reason": "Clearly separates feature creation from schema creation and provides targeted diagnostics for SQL and database failures."
+        }
+      ],
+      "average_score": 9.0
+    }
+  ]
+}
