@@ -61,3 +61,31 @@
 ## Task 3
 - Awarded: 2b
 - Commentary: the skill has nice detailed workflow and quality checks - you may further enforce quality by deterministic quality gates; cool that you observed substantial quality improvement - you managed to hit your evironment's spot; however what skill should actually do, is enable you to perform same/similar task with less interactions (or same amount but more meaningful, depending on the task and your intention), but especially reduce the complexity of prompts you have to write; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
+
+# Week 06 Implementation
+- Awarded: 4.25b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 0.5b
+- Commentary: CLI commands are the most reasonable option here, so nice; nice that the agent also performed additional checks
+
+## Task 2
+- Awarded: 0.75b
+- Commentary: cool that you use code-aware (AST) chunking, and that you acknoledge edge case of large methods; it would be great if you also processed non-code files with alternative strategy - a repository is often much more than just code
+
+## Task 3
+- Awarded: 1.5b
+- Commentary: great that you use an embedder model; CSV is an interesting choice, but for storing vectors, a vector database would have been more interesting to try
+
+## Task 4
+- Awarded: 0.5b
+- Commentary: cosine for vector similarity is the default, but usually also the best, so nice
+
+## Task 5
+- Awarded: 1b
+- Commentary: great that your setup handled all test cases; nice that you are extra mindful about integrity of API key
+
+## Bonus 1
+- Awarded: 0b
+- Commentary: nothing submitted
