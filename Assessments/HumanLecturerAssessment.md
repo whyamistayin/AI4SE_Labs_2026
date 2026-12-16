@@ -89,3 +89,37 @@
 ## Bonus 1
 - Awarded: 0b
 - Commentary: nothing submitted
+
+# Week 08 Dissecting
+- Awarded: 6b out of 5b
+- Commentary: task 10 - seems like you have a good grasp on what you do and do not from AI tools - what would change if your work load would not give you space to examine every python code generated (it is also different when you a have throwaway script you need to run once to transform some data, and code that is expected to live somewhere for years)
+
+## Task 1 - System prompt
+- Awarded: 0.5b
+
+## Task 2 - Slash command
+- Awarded: 0.5b
+
+## Task 3 - AGENTS.md
+- Awarded: 0.5b
+
+## Task 4 - Profile / mode
+- Awarded: 0.5b
+
+## Task 5 - Skill
+- Awarded: 0.5b
+
+## Task 6 - Subagents
+- Awarded: 0.5b
+
+## Task 7 - MCP tools
+- Awarded: 0.5b
+
+## Task 8 - Rules
+- Awarded: 0.5b
+
+## Task 9 - Stored configuration
+- Awarded: 1b
+
+## Task 10 - Bonus: typical LLM workflow
+- Awarded: 1b
